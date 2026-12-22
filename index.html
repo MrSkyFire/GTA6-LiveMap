@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'sha256-FsUgedPVPP6yLrVK5pUk55lX085czenbFBTxtiriVc0='; connect-src https://gta6-livemap-default-rtdb.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'sha256-1LoivXC4Z0BaP+qF6+PoWF7bhJQ9RUkqLtSoWxiICCI='; connect-src https://gta6-livemap-default-rtdb.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leonida • LiveMap</title>
 <link rel="icon" href="data:,">
@@ -207,7 +207,7 @@ main.routing #crimePanel{bottom:180px}
 #session button{color:var(--mint);min-height:42px;padding:0 6px}
 #app[data-role=public] :is(#meters,#police,#crimePanel,#zoom button:nth-child(n+4),#open,#trail,#clear,#nearest,#sidebar){display:none!important}
 #app[data-role=public] #compass{top:244px}
-#trainerSwitch{font-size:14px;letter-spacing:-.5px;font-weight:850;color:var(--mint);background:#163a39}
+#trainerSwitch{color:var(--mint);background:#163a39}
 #trainerSwitch[aria-expanded=true]{color:#082821;background:var(--mint)}
 main:has(#trainerSwitch:not([hidden])) #compass{top:401px}
 #trainerPanel{z-index:4;top:76px;right:77px;display:flex;flex-direction:column;width:min(346px,calc(100% - 92px));max-height:min(680px,calc(100% - 116px));overflow:hidden;border-color:#426461;background:#131a28;box-shadow:0 10px 38px #05081785}
@@ -284,7 +284,7 @@ main{container-type:inline-size}
 
 </head>
 <body>
-<dialog id="access" aria-labelledby="accessTitle"><form id="accessForm"><div class="line"><h2 id="accessTitle">Sign in to LiveMap</h2><button type="button" aria-label="Close sign-in" id="cancelAccess">×</button></div><p>Use your guest key for the full map and shared GPS. Your owner key also unlocks ViceMenu.</p><label for="accessKey">Access key</label><input id="accessKey" required type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Guest or owner key" maxlength="64"><p id="accessError" role="alert" hidden></p><button type="submit" id="submitAccess">Unlock map</button></form></dialog>
+<dialog id="access" aria-labelledby="accessTitle"><form id="accessForm"><div class="line"><h2 id="accessTitle">Sign in to LiveMap</h2><button type="button" aria-label="Close sign-in" id="cancelAccess">×</button></div><p>Use your guest key for the full map and shared GPS. Your owner key also unlocks game controls.</p><label for="accessKey">Access key</label><input id="accessKey" required type="password" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Guest or owner key" maxlength="64"><p id="accessError" role="alert" hidden></p><button type="submit" id="submitAccess">Unlock map</button></form></dialog>
 <div id="app" class="collapsed" data-role="public">
 <aside id="sidebar" aria-label="Locations and progress">
   <header>
@@ -333,12 +333,12 @@ main{container-type:inline-size}
     <button class="square" id="groupIcons" data-icon="layers" aria-pressed="true" title="Group nearby icons"></button>
     <button class="square" id="heatSwitch" data-icon="police" aria-pressed="true" title="Show police heat and wanted stars"></button>
     <button class="square" id="crimeSwitch" data-icon="flame" aria-pressed="false" aria-controls="crimePanel" title="Crime heatmap"></button>
-    <button class="square" id="trainerSwitch" aria-expanded="false" aria-controls="trainerPanel" aria-label="ViceMenu trainer" title="ViceMenu trainer" hidden>VM</button>
+    <button class="square" id="trainerSwitch" data-icon="sliders" aria-expanded="false" aria-controls="trainerPanel" aria-label="Game controls" hidden></button>
   </div>
-  <section id="trainerPanel" class="float" aria-label="ViceMenu trainer" hidden>
+  <section id="trainerPanel" class="float" aria-label="Game controls" hidden>
     <div class="line vmHead">
       <button id="trainerBack" aria-label="Previous menu" title="Back" hidden>‹</button>
-      <div><small>ViceMenu · Story Mode</small><strong id="trainerTitle">Trainer</strong></div>
+      <div><strong id="trainerTitle">Game controls</strong></div>
       <button id="trainerRefresh" data-icon="sync" aria-label="Refresh menu" title="Refresh menu"></button>
       <button id="trainerClose" data-icon="close" aria-label="Close trainer" title="Close trainer"></button>
     </div>
@@ -514,7 +514,7 @@ function createBridge(db, onPosition, onScan, onReady, onExpired) {
       if(method==='POST'&&action[2])return response(await post(action[2],action[1]));
       if(method==='GET'&&!action[2]){
         if(answer?.id!==action[1])return response(200,{pending:true});
-        return response(200,answer.status===200?answer.data:{error:answer.status===429?'ViceMenu is busy.':'Resume Story Mode and refresh ViceMenu.'});
+        return response(200,answer.status===200?answer.data:{error:answer.status===429?'Controls are busy.':'Resume Story Mode and refresh the controls.'});
       }
     }
     const gps=path.match(/^\/api\/gps\/(clear|0|[1-9]\d{0,3})$/);
@@ -611,6 +611,7 @@ function listenGPS(show, connect, clock = globalThis, serverChecksAge = false) {
 const $ = id => document.getElementById(id);
 const svgNS = 'http://www.w3.org/2000/svg';
 const paths = {
+  sliders:'M3 6h3m4 0h11M3 12h11m4 0h3M3 18h5m4 0h9M10 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M18 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0M12 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
   flame:'M12 2c1 6-6 8-5 12-2-1-2-3-2-3-5 13 17 16 15 2-.5-3-3-5-3-5 0 2-1 3-1 3C16 7 14 4 12 2ZM12 13c-1 3-4 4-3 7s6 3 6-1c0-2-1-3-3-6Z',
   police:'M12 2 3 6v6q1 6 9 10 8-4 9-10V6ZM12 7l1.4 3 3.2.5-2.3 2.3.5 3.2-2.8-1.6L9.2 16l.5-3.2-2.3-2.3 3.2-.5Z',
   fold:'M3 4h18v16H3z M9 4v16m8-12-4 4 4 4',menu:'M3 6h18M3 12h18M3 18h18',
@@ -919,7 +920,7 @@ function setRole(role){
   $('trainerSwitch').hidden=!canTrain;
   $('signIn').hidden=role!=='public';
   $('session').hidden=role!=='guest'&&role!=='owner';
-  $('roleName').textContent=role==='owner'?'Owner · ViceMenu':'Guest · GPS controls';
+  $('roleName').textContent=role==='owner'?'Owner':'Guest · GPS controls';
   if(role==='public'){
     showCrime=false;showTrail=false;
     $('crimePanel').hidden=true;
@@ -1056,7 +1057,7 @@ function inspect(p,zoom){
   const send=button('Set game GPS',()=>changeGps(p),'gpsAction');
   send.id='gpsSet';box.append(send);gpsButtons();
   if(canTrain){
-    const jump=button('Teleport here · ViceMenu',()=>{
+    const jump=button('Teleport here',()=>{
       if(confirm('Teleport to '+p.name+'? LiveMap will try to find ground at this pin. Save first if you are on a mission.'))
         runTrainer('t'+p.gpsId);
     },'gpsAction teleport');
@@ -1739,7 +1740,7 @@ function trainerSync(){
   $('trainerBack').disabled=!online;
   if(!online){
     vmItems.replaceChildren();vmLoaded=false;
-    vmMessage.textContent=gamePaused?'Resume Story Mode to use ViceMenu.':gpsLive?'Waiting for ViceMenu on the host PC.':'Start Story Mode to connect ViceMenu.';
+    vmMessage.textContent=gamePaused?'Resume Story Mode to use the controls.':gpsLive?'Waiting for the game on the host PC.':'Start Story Mode to connect.';
   }else if(!vmOnline||!vmLoaded){
     vmLoaded=true;
     runTrainer('p'+vmPage+'-'+vmStart);
@@ -1752,7 +1753,7 @@ function renderTrainer(data,nav,scroll){
   else if(nav==='child')vmStack.push({page:vmPage,start:vmStart,scroll:vmItems.scrollTop});
   vmPage=data.page;vmStart=data.start;
   $('trainerBack').hidden=!vmStack.length;
-  $('trainerTitle').textContent=data.page===0?'Trainer controls':data.title;
+  $('trainerTitle').textContent=data.page===0?'Game controls':data.title;
   const rows=document.createDocumentFragment();
   function line(...parts){
     const row=el('div','line vmItem');row.append(...parts);rows.append(row);
@@ -1766,7 +1767,7 @@ function renderTrainer(data,nav,scroll){
     if(Number.isInteger(item.page)){link(item.label,item.page,0,'child');continue}
     const act=verb=>{
       if(vmBusy||!gpsLive||gamePaused)return;
-      if(item.confirm&&!confirm('ViceMenu · '+item.label+'? This can change your current game.'))return;
+      if(item.confirm&&!confirm(item.label+'? This can change your current game.'))return;
       runTrainer(item.action+'-'+verb,'same',vmItems.scrollTop);
     };
     if(typeof item.value==='string'){
@@ -1789,17 +1790,17 @@ function renderTrainer(data,nav,scroll){
   vmLoaded=true;
 }
 async function runTrainer(command,nav='same',scroll=vmItems.scrollTop){
-  if(!canTrain||vmBusy||!gpsLive||gamePaused||!menuReady){note('ViceMenu is unavailable.');return;}
+  if(!canTrain||vmBusy||!gpsLive||gamePaused||!menuReady){note('Controls are unavailable.');return;}
   const ticket=Array.from(crypto.getRandomValues(new Uint8Array(6)),n=>n.toString(16).padStart(2,'0')).join('');
   const path='/api/trainer/'+ticket;
   const jump=command.startsWith('t'),readOnly=command.startsWith('p');
   vmBusy=true;gpsButtons();vmItems.setAttribute('aria-busy','true');
   $('trainerBack').disabled=$('trainerRefresh').disabled=true;
-  vmMessage.textContent=readOnly?'Reading ViceMenu…':'Waiting for ViceMenu…';
+  vmMessage.textContent=readOnly?'Loading controls…':'Waiting for the game…';
   try{
     const res=await bridge.service(path+'/'+command,{method:'POST',headers:{'Content-Type':'text/plain','X-LiveMap-Trainer':'1'},signal:AbortSignal.timeout(3500)});
     if(res.status===403){location.reload();return}
-    if(res.status!==202)throw Error(res.status===429?'ViceMenu is busy. Try again.':'ViceMenu unavailable. Resume Story Mode, then refresh.');
+    if(res.status!==202)throw Error(res.status===429?'Controls are busy. Try again.':'Controls unavailable. Resume Story Mode, then refresh.');
     // Poll only the receipt. Never repeat an action if the reply is lost.
     const until=Date.now()+29000;
     for(;;){
@@ -1807,8 +1808,8 @@ async function runTrainer(command,nav='same',scroll=vmItems.scrollTop){
       const data=await request(path);
       if(data.pending&&Date.now()<until)continue;
       if(data.pending)throw Error('Timed out. Check the game before trying again.');
-      if(data.error)throw Error(data.error);
-      if(jump){note(data.message);dismiss();setFollow(true);return}
+      if(data.error)throw Error(String(data.error).replace(/VISE Menu|ViceMenu|VISE/gi,'The game'));
+      if(jump){note(String(data.message||'Teleport requested.').replace(/^VISE /,'The game '));dismiss();setFollow(true);return}
       renderTrainer(data,nav,scroll);
       vmMessage.textContent=data.message||'Connected · Refresh to sync in-game changes';
       return;
